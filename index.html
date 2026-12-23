@@ -1,0 +1,23 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FIFA League</title>
+<style>
+body{font-family:tahoma;background:#101010;color:#fff;margin:0;padding:18px}h1{color:#e2bd55;text-align:center}
+input,button{font:inherit;padding:10px;border-radius:8px;border:0;margin:4px}
+input{width:90%;background:#292929;color:white}button{background:#d4af37;color:#111}
+.card{background:#202020;padding:12px;border-radius:12px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px;border-bottom:1px solid #444;text-align:center}
+.small{color:#bbb;font-size:12px}
+</style>
+<h1>🏆 FIFA League</h1>
+<div class="card"><h3>تیم‌های بازیکن اول (۸ تیم)</h3><textarea id="a" rows="4" placeholder="هر تیم در یک خط"></textarea></div>
+<div class="card"><h3>تیم‌های بازیکن دوم (۸ تیم)</h3><textarea id="b" rows="4" placeholder="هر تیم در یک خط"></textarea></div>
+<button onclick="make()">ساخت مسابقات</button><div id="matches"></div><div id="table"></div>
+<script>
+const $=id=>document.getElementById(id);let games=[];
+function save(){localStorage.setItem('fifaA',$('a').value);localStorage.setItem('fifaB',$('b').value);localStorage.setItem('fifaGames',JSON.stringify(games))}
+$('a').value=localStorage.getItem('fifaA')||'';$('b').value=localStorage.getItem('fifaB')||'';games=JSON.parse(localStorage.getItem('fifaGames')||'[]');
+function make(){let a=$('a').value.split('\n').map(x=>x.trim()).filter(Boolean),b=$('b').value.split('\n').map(x=>x.trim()).filter(Boolean);if(a.length!==8||b.length!==8){alert('برای هر بازیکن دقیقاً ۸ تیم وارد کن.');return}games=[];a.forEach((x,i)=>b.forEach((y,j)=>games.push({a:x,b:y,ga:'',gb:''})));render();save()}
+function render(){let h='<div class="card"><h3>مسابقات (۶۴ بازی)</h3><table><tr><th>بازی</th><th>تیم اول</th><th>گل</th><th>گل</th><th>تیم دوم</th></tr>';games.forEach((g,i)=>h+=`<tr><td>${i+1}</td><td>${g.a}</td><td><input style="width:38px" type="number" min="0" value="${g.ga}" onchange="score(${i},'ga',this.value)"></td><td><input style="width:38px" type="number" min="0" value="${g.gb}" onchange="score(${i},'gb',this.value)"></td><td>${g.b}</td></tr>`);$('matches').innerHTML=h+'</table></div>';standings()}
+function score(i,k,v){games[i][k]=v;save();standings()}
+function standings(){if(!games.length)return;let s={};games.forEach(g=>[g.a,g.b].forEach(t=>s[t]??={t,p:0,w:0,d:0,l:0,gf:0,ga:0}));games.forEach(g=>{if(g.ga===''||g.gb==='')return;let x=+g.ga,y=+g.gb,A=s[g.a],B=s[g.b];A.gf+=x;A.ga+=y;B.gf+=y;B.ga+=x;if(x>y){A.p+=3;A.w++;B.l++}else if(x<y){B.p+=3;B.w++;A.l++}else{A.p++;B.p++;A.d++;B.d++}});let arr=Object.values(s).sort((a,b)=>b.p-a.p||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||b.w-a.w);$('table').innerHTML='<div class="card"><h3>جدول رده‌بندی</h3><table><tr><th>تیم</th><th>بازی</th><th>امتیاز</th><th>تفاضل</th><th>برد</th></tr>'+arr.map(x=>`<tr><td>${x.t}</td><td>${x.w+x.d+x.l}</td><td>${x.p}</td><td>${x.gf-x.ga}</td><td>${x.w}</td></tr>`).join('')+'</table><p class="small">برد: ۳ امتیاز | مساوی: ۱ امتیاز</p></div>'}
+if(games.length)render();
+</script></html>
